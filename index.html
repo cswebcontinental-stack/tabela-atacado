@@ -176,6 +176,19 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
 .bar3 .btns{margin:0 0 0 auto}
 .bar3 button{min-height:34px;padding:6px 12px;font-size:13px}
 #credAlert .alert,.steps .msg{margin-top:6px;font-size:12.5px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-bottom:6px}
+.steps .pin.sel{font-weight:700;color:var(--navy)}
+.qcol{display:flex;flex-direction:column;align-items:center;gap:1px}
+.qty{display:flex;align-items:center;gap:2px;height:36px}
+.qb{min-height:0;width:24px;height:30px;padding:0;border:0;background:none;font:700 22px/1 Inter,sans-serif;color:var(--navy);cursor:pointer}
+.qb:hover{color:var(--brand2)}
+.steps .qn{width:40px;height:30px;padding:2px;text-align:center;font-weight:600;color:var(--navy)}
+.trash{min-height:0;height:18px;padding:0 4px;border:0;background:none;color:#d7191c;cursor:pointer;line-height:1}
+.addrow2{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:2px 0;border:0;background:none;color:var(--mute);font:500 13.5px Inter,sans-serif;cursor:pointer}
+.addrow2 b{color:#2fb344;font-size:20px;line-height:1}
+.addrow2:hover{color:var(--ink)}
+.results.float{position:fixed;z-index:50;margin:0;max-height:340px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.results.float:not(.open){display:none}
 @media(max-width:1100px){.head{grid-template-columns:auto minmax(0,1fr)}.head .week{grid-column:1/-1}}
 @media(max-width:1000px){.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.steps input,.steps select{font-size:16px}.f2{grid-template-columns:minmax(0,1fr)}}
@@ -209,10 +222,8 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
 
   <section class="panel step" id="p2">
     <h2>2. Produtos <span class="st">Obrigatório</span></h2>
-    <div class="srch">
-      <input id="busca" type="search" placeholder="Buscar SKU, marca ou modelo" autocomplete="off" aria-label="Buscar produto" role="combobox" aria-controls="res" aria-autocomplete="list">
-      <ul class="results" id="res" role="listbox"></ul>
-    </div>
+    <div id="rows"></div>
+    <button type="button" class="addrow2" id="addRow"><b>+</b> Adicionar itens</button>
     <p class="hint" id="resumo"></p>
   </section>
 
@@ -233,6 +244,7 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
     <div class="msg" id="expMsg"></div>
   </section>
 </div>
+<ul class="results float" id="res" role="listbox"></ul>
 </aside>
 
 <main>
@@ -370,7 +382,7 @@ const PAYS=[["vista","À vista","",0],["boleto","Boleto 30/60/90","",JUROS.bolet
 $("pay").innerHTML=PAYS.map(([k,t,s,j],i)=>`<label title="Juros de ${JUROS.mes}"><input type="radio" name="pay" value="${k}"${i===0?" checked":""}>${t}<em>${j?"+"+pct(j)+" juros":"preço de tabela"}</em></label>`).join("");
 
 const sku=s=>PROD.find(p=>p.s===s);
-let itens=[];
+let rows=[{p:null,q:1}],itens=[];
 let aba="ref";
 
 function cnpjOk(c){c=c.replace(/\D/g,"");if(c.length!==14||/^(\d)\1+$/.test(c))return false;
@@ -380,6 +392,7 @@ function cnpjOk(c){c=c.replace(/\D/g,"");if(c.length!==14||/^(\d)\1+$/.test(c))r
 function frete(){const v=num($("freteVal").value);if(v===null)return null;return $("freteOrig").value==="sim"?Math.round(v*120)/100:v}
 
 function render(){
+  itens=rows.filter(r=>r.p);
   const uf=$("uf").value,g=grpOf(uf);
   // passo 1
   const cn=$("cnpj").value,cnv=cnpjOk(cn);$("err-cnpj").hidden=!cn||cnv;
@@ -393,9 +406,9 @@ function render(){
   $("sUf").textContent=g>=0?`${uf} · ${GRUPOS[g][0]}`:uf||"";
   $("sVend").textContent=$("vendedor").value;$("sFone").textContent=$("fone").value;
   let sub=0;
-  $("itens").innerHTML=itens.length?itens.map(([p,q],i)=>{const u=g>=0?price(p,g):null;if(u)sub+=u*q;
+  $("itens").innerHTML=itens.length?itens.map(({p,q},i)=>{const u=g>=0?price(p,g):null;if(u)sub+=u*q;
     return `<tr><td><input class="q" type="number" min="1" value="${q}" data-i="${i}" aria-label="Quantidade"></td><td>${esc(p.s)}</td><td>${esc(p.n)}</td><td class="n">${brl(p.v)}</td><td class="n dsc">${g>=0?"-"+pct(PCT[p.a][g]):"–"}</td><td class="n">${u?brl(u):"–"}</td><td class="n"><b>${u?brl(u*q):"–"}</b></td><td class="x"><button class="del" data-d="${i}" aria-label="Remover">×</button></td></tr>`}).join("")
-    :`<tr class="empty"><td colspan="7">Busque um produto da tabela para começar</td><td class="x"></td></tr>`;
+    :`<tr class="empty"><td colspan="7">Busque um produto no bloco 2 para começar</td><td class="x"></td></tr>`;
   $("p2").classList.toggle("done",itens.length>0);
   const pay=document.querySelector("input[name=pay]:checked").value,j=PAYS.find(p=>p[0]===pay)[3];
   $("parcBox").hidden=pay!=="cartao";
@@ -412,22 +425,32 @@ function render(){
   $("tTotL").textContent=pay==="vista"?"Total à vista":pay==="boleto"?"Total no boleto 30/60/90":`Total no cartão em ${n}x`;
   $("tPag").textContent=pay==="boleto"?`3 boletos de ${brl(tot/3)} (30, 60 e 90 dias)`:pay==="cartao"&&n>1?`${n}x de ${brl(tot/n)} no cartão`:"";
   $("credAlert").innerHTML=$("credito").checked&&sub+jur<6000?`<div class="alert">Primeiro pedido com análise de crédito precisa de no mínimo R$ 6.000,00. Faltam ${brl(6000-sub-jur)}.</div>`:"";
-  $("resumo").textContent=itens.length?`${itens.reduce((a,x)=>a+x[1],0)} unidade(s) no orçamento · ${brl(sub)} à vista`:"Comece a digitar para ver os produtos da tabela.";
+  $("resumo").textContent=itens.length?`${itens.reduce((a,x)=>a+x.q,0)} un. no orçamento · ${brl(sub)} à vista`:"";
   busca();planilha();
 }
 
-let sel=-1;
+let sel=-1,act=-1;
+const TRASH='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm3.5 0v8H15v-8h-1.5z"/></svg>';
+function renderRows(){
+  $("rows").innerHTML=rows.map((r,i)=>`<div class="prow"><div class="srch"><input class="pin${r.p?" sel":""}" data-r="${i}" value="${r.p?esc(r.p.s):""}" placeholder="Buscar SKU, marca ou modelo" title="${r.p?esc(r.p.n):""}" autocomplete="off" aria-label="Produto ${i+1}" role="combobox" aria-controls="res"></div><div class="qcol"><div class="qty"><button type="button" class="qb" data-r="${i}" data-a="-1" aria-label="Diminuir">−</button><input class="qn" data-r="${i}" inputmode="numeric" value="${r.q}" aria-label="Quantidade"><button type="button" class="qb" data-r="${i}" data-a="1" aria-label="Aumentar">+</button></div>${r.p||rows.length>1?`<button type="button" class="trash" data-r="${i}" aria-label="Remover item">${TRASH}</button>`:""}</div></div>`).join("");
+}
 function busca(){
-  const r=$("res"),q=$("busca").value.trim().toLowerCase(),t=q.split(/\s+/).filter(Boolean);
-  if(q.length<2||document.activeElement!==$("busca")){r.classList.remove("open");r.innerHTML="";sel=-1;return}
+  const r=$("res"),inp=act>=0?$("rows").querySelector(`.pin[data-r="${act}"]`):null;
+  const q=inp?inp.value.trim().toLowerCase():"",t=q.split(/\s+/).filter(Boolean);
+  if(!inp||q.length<2||document.activeElement!==inp){r.classList.remove("open");r.innerHTML="";sel=-1;return}
   const g=grpOf($("uf").value);
   const l=PROD.filter(p=>p.a===aba&&t.every(w=>(p.n+" "+p.s+" "+p.b).toLowerCase().includes(w))).slice(0,8);
   if(sel>=l.length)sel=l.length-1;
   r.innerHTML=l.length?l.map((p,i)=>`<li role="option" data-s="${esc(p.s)}"${i===sel?' class="on"':""}><span class="nm">${esc(p.n)}</span><span class="pr">${g>=0?brl(price(p,g)):"escolha a UF"}</span><span class="meta"><span class="tag">${esc(p.b)}</span><span>${esc(p.s)}</span></span></li>`).join(""):`<li class="none">Nenhum produto da tabela com "${esc(q)}"</li>`;
+  const rc=inp.getBoundingClientRect();
+  r.style.left=rc.left+"px";r.style.top=(rc.bottom+4)+"px";r.style.width=Math.max(rc.width,360)+"px";
+  if(rc.left+Math.max(rc.width,360)>innerWidth-8)r.style.left=Math.max(8,innerWidth-8-Math.max(rc.width,360))+"px";
   r.classList.add("open");
 }
-function addProd(s){const p=PROD.find(x=>x.s===s);if(!p||p.v==null)return;
-  const ex=itens.find(x=>x[0]===p);if(ex)ex[1]++;else itens.push([p,1]);$("busca").value="";sel=-1;render()}
+function addProd(s){const p=PROD.find(x=>x.s===s);if(!p||p.v==null||act<0)return;
+  const row=rows[act],ex=rows.find(x=>x.p===p&&x!==row);
+  if(ex){ex.q+=row.q;if(row.p)rows.splice(act,1);else{row.q=1}}else row.p=p;
+  sel=-1;act=-1;renderRows();render()}
 
 let gsAba="ref";
 function planilha(){
@@ -450,14 +473,25 @@ function planilha(){
 
 $("res").addEventListener("mousedown",e=>e.preventDefault());
 $("res").addEventListener("click",e=>{const li=e.target.closest("li[data-s]");if(li)addProd(li.dataset.s)});
-$("busca").addEventListener("focus",busca);
-$("busca").addEventListener("blur",()=>{$("res").classList.remove("open")});
-$("busca").addEventListener("keydown",e=>{const li=[...$("res").querySelectorAll("li[data-s]")];
+$("rows").addEventListener("focusin",e=>{if(e.target.classList.contains("pin")){act=+e.target.dataset.r;sel=-1;e.target.select();busca()}});
+$("rows").addEventListener("focusout",e=>{if(e.target.classList.contains("pin")){const r=rows[+e.target.dataset.r];if(r&&r.p)e.target.value=r.p.s;$("res").classList.remove("open")}});
+$("rows").addEventListener("input",e=>{const t=e.target;
+  if(t.classList.contains("pin")){act=+t.dataset.r;sel=-1;busca()}
+  else if(t.classList.contains("qn")){rows[+t.dataset.r].q=Math.max(1,parseInt(t.value)||1);render()}});
+$("rows").addEventListener("change",e=>{if(e.target.classList.contains("qn"))renderRows()});
+$("rows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.r;
+  if(b.classList.contains("qb"))rows[i].q=Math.max(1,rows[i].q+(+b.dataset.a));
+  else if(b.classList.contains("trash")){rows.splice(i,1);if(!rows.length)rows.push({p:null,q:1})}
+  renderRows();render()});
+$("rows").addEventListener("keydown",e=>{if(!e.target.classList.contains("pin"))return;const li=[...$("res").querySelectorAll("li[data-s]")];
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!li.length)return;sel=(sel+(e.key==="ArrowDown"?1:-1)+li.length)%li.length;busca()}
   else if(e.key==="Enter"){e.preventDefault();const s=li[Math.max(sel,0)];if(s)addProd(s.dataset.s)}
-  else if(e.key==="Escape"){$("busca").value="";busca()}});
-$("itens").addEventListener("input",e=>{if(e.target.dataset.i!==undefined){itens[+e.target.dataset.i][1]=Math.max(1,+e.target.value||1);render()}});
-$("itens").addEventListener("click",e=>{if(e.target.dataset.d!==undefined){itens.splice(+e.target.dataset.d,1);render()}});
+  else if(e.key==="Escape"){const r=rows[act];e.target.value=r&&r.p?r.p.s:"";busca()}});
+$("addRow").addEventListener("click",()=>{rows.push({p:null,q:1});renderRows();render();const l=$("rows").querySelectorAll(".pin");l[l.length-1].focus()});
+addEventListener("scroll",e=>{if(!$("res").contains(e.target))$("res").classList.remove("open")},true);
+addEventListener("resize",()=>$("res").classList.remove("open"));
+$("itens").addEventListener("input",e=>{if(e.target.dataset.i!==undefined){itens[+e.target.dataset.i].q=Math.max(1,+e.target.value||1);renderRows();render()}});
+$("itens").addEventListener("click",e=>{if(e.target.dataset.d!==undefined){rows.splice(rows.indexOf(itens[+e.target.dataset.d]),1);if(!rows.length)rows.push({p:null,q:1});renderRows();render()}});
 $("gsTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){gsAba=b.dataset.a;planilha()}});
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
@@ -467,8 +501,8 @@ $("cnpj").addEventListener("input",e=>{let d=e.target.value.replace(/\D/g,"").sl
 document.querySelector("aside").addEventListener("input",render);
 document.querySelector("aside").addEventListener("change",render);
 $("pdf").addEventListener("click",()=>{$("expMsg").className="msg ok";$("expMsg").textContent="Na versão publicada este botão gera o PDF, como no orçamento de parceiros."});
-$("limpar").addEventListener("click",()=>{itens=[];for(const k of ["cliente","cnpj","ie","freteVal","busca"])$(k).value="";$("credito").checked=false;$("expMsg").textContent="";render()});
-render();
+$("limpar").addEventListener("click",()=>{rows=[{p:null,q:1}];renderRows();for(const k of ["cliente","cnpj","ie","freteVal"])$(k).value="";$("credito").checked=false;$("expMsg").textContent="";render()});
+renderRows();render();
 }
 </script>
 
