@@ -231,6 +231,8 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
 .gn{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--panel);font:700 11px/1 Inter,sans-serif;margin-top:1px}
 .steps{align-items:start}
 @media(max-width:1000px){.gsteps{grid-template-columns:minmax(0,1fr)}}
+.exporting .del,.exporting .x{display:none}
+.exporting input{outline:0!important;background:transparent!important}
 @media(max-width:1100px){.head{grid-template-columns:auto minmax(0,1fr)}.head .week{grid-column:1/-1}}
 @media(max-width:1000px){.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.steps input,.steps select{font-size:16px}.f2{grid-template-columns:minmax(0,1fr)}}
@@ -393,6 +395,8 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
 </main>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
 const GRUPOS=[["GRUPO 1",["RS","SC","MS","MT"]],["GRUPO 2",["SP","MG","AP","RN"]],["GRUPO 3",["GO","AC","AL","PA","SE"]],["GRUPO 4",["PR","RO"]],["GRUPO 5",["DF","RJ","AM","CE","PB","RR","TO"]],["GRUPO 6",["BA","PE"]],["GRUPO 7",["PI"]],["GRUPO 8",["MA"]]];
@@ -554,7 +558,31 @@ $("cnpj").addEventListener("input",e=>{let d=e.target.value.replace(/\D/g,"").sl
   e.target.value=d.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2")});
 document.querySelector("aside").addEventListener("input",render);
 document.querySelector("aside").addEventListener("change",render);
-$("pdf").addEventListener("click",()=>{$("expMsg").className="msg ok";$("expMsg").textContent="Na versão publicada este botão gera o PDF, como no orçamento de parceiros."});
+async function gerarPDF(){
+  const m=$("expMsg"),say=(t,ok)=>{m.className="msg"+(ok?" ok":"");m.textContent=t};
+  if(!$("p3").classList.contains("done")){say("Conclua os 3 passos antes de baixar o orçamento.");return}
+  if(!window.html2canvas||!window.jspdf){say("Não foi possível carregar o gerador de PDF. Verifique a internet e recarregue a página.");return}
+  say("Gerando PDF…",true);$("pdf").disabled=true;
+  const tab=document.querySelector('.tabs button[data-t="orc"]');if(!tab.classList.contains("on"))tab.click();
+  const el=document.querySelector(".sheet");el.classList.add("exporting");
+  try{
+    const c=await html2canvas(el,{scale:2,backgroundColor:"#ffffff",windowWidth:1280,useCORS:true});
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4"});
+    const M=8,w=210-2*M,ph=297-2*M,pxPerMm=c.width/w,slice=Math.floor(ph*pxPerMm);
+    for(let y=0,pg=0;y<c.height;y+=slice,pg++){
+      const part=document.createElement("canvas");part.width=c.width;part.height=Math.min(slice,c.height-y);
+      part.getContext("2d").drawImage(c,0,y,c.width,part.height,0,0,c.width,part.height);
+      if(pg)pdf.addPage();
+      pdf.addImage(part.toDataURL("image/jpeg",.92),"JPEG",M,M,w,part.height/pxPerMm);
+    }
+    const slug=($("cliente").value||"cliente").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+    const d=new Date(),dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    pdf.save(`Orcamento-atacado-${slug}-${dt}.pdf`);
+    say("PDF baixado.",true);
+  }catch(err){say("Não foi possível gerar o PDF. Tente de novo.");console.error(err)}
+  finally{el.classList.remove("exporting");$("pdf").disabled=false}
+}
+$("pdf").addEventListener("click",gerarPDF);
 $("limpar").addEventListener("click",()=>{rows=[{p:null,q:1}];renderRows();for(const k of ["cliente","cnpj","ie","freteVal"])$(k).value="";$("credito").checked=false;$("expMsg").textContent="";render()});
 function fixH(){const st=[$("p1"),$("p2"),$("p3")];st.forEach(e=>e.style.minHeight="");
   if(getComputedStyle(document.querySelector(".steps")).gridTemplateColumns.split(" ").length<3)return;
