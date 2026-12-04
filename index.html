@@ -200,8 +200,8 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
 .steps .st{display:none}
 .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:700 13px/1 Inter,sans-serif;background:var(--hl);color:var(--navy);flex:none;transition:background .25s,color .25s}
 .cur .num{background:var(--brand);color:#fff}
-.done .num{background:var(--okc);color:#fff;font-size:0}
-.done .num::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translate(.5px,-1.5px) rotate(-45deg)}
+.done .num{color:transparent;font-size:0;background:var(--okc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px 15px no-repeat}
+
 .stat{margin-left:auto;font:500 11.5px Inter,sans-serif;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
 .lock .stat::before{content:"";width:10px;height:8px;border:1.6px solid currentColor;border-radius:2px;box-shadow:0 -4px 0 -2.4px currentColor}
 .steps input,.steps select{border-color:var(--line);border-radius:9px;background:var(--panel);transition:border-color .15s,box-shadow .15s}
