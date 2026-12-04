@@ -189,6 +189,48 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
 .addrow2:hover{color:var(--ink)}
 .results.float{position:fixed;z-index:50;margin:0;max-height:340px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .results.float:not(.open){display:none}
+/* v2: passo a passo refinado */
+.head .legend{display:none}
+.steps{gap:16px}
+.steps .panel.step{position:relative;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);box-shadow:0 1px 2px rgba(18,38,82,.06);transition:box-shadow .25s,transform .25s,border-color .25s,opacity .25s,background .25s}
+.steps .panel.step.cur{border-color:color-mix(in srgb,var(--brand) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 14%,transparent),0 10px 28px rgba(18,38,82,.10)}
+.steps .panel.step.cur:hover{transform:translateY(-2px);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent),0 16px 36px rgba(18,38,82,.14)}
+.steps .panel.step.lock{background:light-dark(#f1f4f6,#141c1f);box-shadow:none;opacity:.55;filter:grayscale(1)}
+.steps .panel h2{justify-content:flex-start;gap:10px;font:600 15px/1.2 Inter,sans-serif;color:var(--navy);margin:0 0 12px}
+.steps .st{display:none}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:700 13px/1 Inter,sans-serif;background:var(--hl);color:var(--navy);flex:none;transition:background .25s,color .25s}
+.cur .num{background:var(--brand);color:#fff}
+.done .num{background:var(--okc);color:#fff;font-size:0}
+.done .num::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translate(.5px,-1.5px) rotate(-45deg)}
+.stat{margin-left:auto;font:500 11.5px Inter,sans-serif;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
+.lock .stat::before{content:"";width:10px;height:8px;border:1.6px solid currentColor;border-radius:2px;box-shadow:0 -4px 0 -2.4px currentColor}
+.steps input,.steps select{border-color:var(--line);border-radius:9px;background:var(--panel);transition:border-color .15s,box-shadow .15s}
+.steps input:hover,.steps select:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.steps input:focus,.steps select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+.steps input.bad,.steps select.bad,.steps input.good,.steps select.good{box-shadow:none}
+.steps .ferr{font-weight:500}
+.pay{border-radius:10px}
+.pay label{transition:background .15s}
+.pay label:hover{background:var(--hl)}
+.bar3 button{border-radius:9px}
+.bar3 button.pri{box-shadow:0 2px 8px color-mix(in srgb,var(--brand) 35%,transparent)}
+.qb{width:28px;height:28px;border-radius:50%;font-size:18px}
+.qb:hover{background:var(--hl)}
+.steps .qn{border-radius:8px}
+.chip{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.week{border-radius:14px;border-left-width:4px;box-shadow:0 1px 2px rgba(18,38,82,.06)}
+.brandhead{border-radius:14px}
+.tabs button{border-radius:10px 10px 0 0}
+@media(prefers-reduced-motion:reduce){.steps .panel.step,.steps .panel.step.cur:hover{transition:none;transform:none}}
+.guide{margin:0 0 14px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--brand) 6%,var(--panel));border:1px solid color-mix(in srgb,var(--brand) 18%,var(--line))}
+.glead{margin:0 0 8px;font-size:14px;color:var(--ink)}
+.glead b{color:var(--navy)}
+.gsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+.gsteps li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--mute)}
+.gsteps b{color:var(--ink);font-weight:600}
+.gn{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--panel);font:700 11px/1 Inter,sans-serif;margin-top:1px}
+.steps{align-items:start}
+@media(max-width:1000px){.gsteps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.head{grid-template-columns:auto minmax(0,1fr)}.head .week{grid-column:1/-1}}
 @media(max-width:1000px){.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.steps input,.steps select{font-size:16px}.f2{grid-template-columns:minmax(0,1fr)}}
@@ -206,9 +248,17 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
   <div><div class="week"><div><b id="semana"></b>Tabela válida de segunda a sexta ou enquanto compras sinalizar.</div></div>
   <p class="legend"><span><span class="req">*</span> campo obrigatório</span><span><i class="r">Vermelho</i>: falta preencher</span><span><i class="g">Verde</i>: preenchido</span></p></div>
 </div>
+<div class="guide">
+  <p class="glead"><b>Como montar o orçamento:</b> siga os 3 passos na ordem. Cada passo libera o próximo, e o orçamento abaixo se atualiza sozinho.</p>
+  <ol class="gsteps">
+    <li><span class="gn">1</span><span><b>Cliente:</b> preencha os dados do cliente e a UF de destino. A UF define o grupo e o desconto.</span></li>
+    <li><span class="gn">2</span><span><b>Produtos:</b> busque pelo SKU, marca ou modelo e ajuste as quantidades no − e +.</span></li>
+    <li><span class="gn">3</span><span><b>Frete e pagamento:</b> informe o frete, escolha a forma de pagamento e baixe o PDF.</span></li>
+  </ol>
+</div>
 <div class="steps">
   <section class="panel step" id="p1">
-    <h2>1. Cliente <span class="st">Obrigatório</span></h2>
+    <h2><span class="num">1</span>Cliente<span class="stat" id="st1"></span></h2>
     <div class="f2">
       <input id="cliente" placeholder="Razão social *" aria-label="Razão social">
       <input id="cnpj" inputmode="numeric" placeholder="CNPJ *" aria-label="CNPJ">
@@ -221,14 +271,14 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
   </section>
 
   <section class="panel step" id="p2">
-    <h2>2. Produtos <span class="st">Obrigatório</span></h2>
+    <h2><span class="num">2</span>Produtos<span class="stat" id="st2"></span></h2>
     <div id="rows"></div>
     <button type="button" class="addrow2" id="addRow"><b>+</b> Adicionar itens</button>
     <p class="hint" id="resumo"></p>
   </section>
 
   <section class="panel step" id="p3">
-    <h2>3. Frete e pagamento <span class="st">Obrigatório</span></h2>
+    <h2><span class="num">3</span>Frete e pagamento<span class="stat" id="st3"></span></h2>
     <div class="f2">
       <select id="freteOrig" aria-label="Origem do frete"><option value="site">Frete do site</option><option value="sim">Sim Frete (+20%)</option></select>
       <input id="freteVal" inputmode="decimal" placeholder="Frete do site R$ *" aria-label="Valor do frete">
@@ -397,7 +447,6 @@ function render(){
   // passo 1
   const cn=$("cnpj").value,cnv=cnpjOk(cn);$("err-cnpj").hidden=!cn||cnv;
   const f1={vendedor:!!$("vendedor").value.trim(),fone:!!$("fone").value.trim(),cliente:!!$("cliente").value.trim(),cnpj:cnv,ie:!!$("ie").value.trim(),uf:g>=0};
-  for(const k in f1){$(k).classList.toggle("bad",!f1[k]);$(k).classList.toggle("good",f1[k])}
   $("p1").classList.toggle("done",Object.values(f1).every(Boolean));
   $("grpInfo").innerHTML=!uf?"":g<0?`<span class="chip bad" title="ES é a origem das vendas e não tem grupo de DIFAL">Consultar compras</span>`
     :`<span class="chip" title="${GRUPOS[g][1].join("/")}: desconto sobre o preço à vista Webco">${GRUPOS[g][0].replace("GRUPO","Grupo")} · ${pct(PCT.ref[g])}</span>`;
@@ -416,7 +465,6 @@ function render(){
   $("freteFinal").textContent=fr===null?"":`No orçamento: ${brl(fr)}. `;
   $("freteVal").placeholder=$("freteOrig").value==="sim"?"Cotação Sim Frete R$ *":"Frete do site R$ *";
   $("p3").classList.toggle("done",fr!==null);
-  $("freteVal").classList.toggle("bad",fr===null);$("freteVal").classList.toggle("good",fr!==null);
   $("tSub").textContent=brl(sub);
   $("tJurL").textContent=j?`Juros ${pay==="cartao"?"cartão":"boleto 30/60/90"} (${pct(j)}):`:"";$("tJur").textContent=j?brl(jur):"";
   $("tFrete").textContent=fr===null?"a consultar":brl(fr);
@@ -426,7 +474,13 @@ function render(){
   $("tPag").textContent=pay==="boleto"?`3 boletos de ${brl(tot/3)} (30, 60 e 90 dias)`:pay==="cartao"&&n>1?`${n}x de ${brl(tot/n)} no cartão`:"";
   $("credAlert").innerHTML=$("credito").checked&&sub+jur<6000?`<div class="alert">Primeiro pedido com análise de crédito precisa de no mínimo R$ 6.000,00. Faltam ${brl(6000-sub-jur)}.</div>`:"";
   $("resumo").textContent=itens.length?`${itens.reduce((a,x)=>a+x.q,0)} un. no orçamento · ${brl(sub)} à vista`:"";
-  busca();planilha();
+  {const s1=$("p1").classList.contains("done"),s2=s1&&itens.length>0,s3=s2&&fr!==null;
+   const st=[[$("p1"),true,s1,"st1","Preencha os dados"],[$("p2"),s1,s2,"st2","Adicione ao menos 1 item"],[$("p3"),s2,s3,"st3","Informe o frete"]];
+   let cur=false;
+   for(const [el,open,ok,id,msg] of st){el.inert=!open;el.classList.toggle("lock",!open);const c=open&&!ok&&!cur;if(c)cur=true;el.classList.toggle("cur",c);
+     $(id).textContent=!open?"Bloqueado":ok?"Concluído":msg;}
+   $("p2").classList.toggle("done",s2);$("p3").classList.toggle("done",s3);}
+  busca();planilha();if(typeof fixH==="function")fixH();
 }
 
 let sel=-1,act=-1;
@@ -502,7 +556,11 @@ document.querySelector("aside").addEventListener("input",render);
 document.querySelector("aside").addEventListener("change",render);
 $("pdf").addEventListener("click",()=>{$("expMsg").className="msg ok";$("expMsg").textContent="Na versão publicada este botão gera o PDF, como no orçamento de parceiros."});
 $("limpar").addEventListener("click",()=>{rows=[{p:null,q:1}];renderRows();for(const k of ["cliente","cnpj","ie","freteVal"])$(k).value="";$("credito").checked=false;$("expMsg").textContent="";render()});
-renderRows();render();
+function fixH(){const st=[$("p1"),$("p2"),$("p3")];st.forEach(e=>e.style.minHeight="");
+  if(getComputedStyle(document.querySelector(".steps")).gridTemplateColumns.split(" ").length<3)return;
+  const h=Math.max($("p1").offsetHeight,$("p3").offsetHeight);st.forEach(e=>e.style.minHeight=h+"px")}
+addEventListener("resize",fixH);
+renderRows();render();fixH();
 }
 </script>
 
