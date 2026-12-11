@@ -387,8 +387,8 @@ table.it{width:100%;border-collapse:collapse;border:1px solid #333}
         <li>Exceções: alinhar com compras e registrar por e-mail com gerente do setor, responsável de compras, Felipe Colombo, Josiane Weizenmann e Marta Antoniazi em cópia.</li>
       </ol></div>
       <div class="panel"><h3>Frete, pagamento e crédito</h3><ol>
-        <li>Frete pela simulação no carrinho do webcontinental.com.br.</li>
-        <li>Simulação alta: cotar no Sim Frete com 20% sobre a cotação.</li>
+        <li>Frete calculado pela tabela de fretes, a partir do CEP de entrega e do peso dos itens (o maior entre o peso real e o cubado).</li>
+        <li>Prazo de entrega em dias úteis, aproximado; varia de acordo com o período do ano.</li>
         <li>Não existe frete grátis no atacado.</li>
         <li>Preço de tabela é à vista: PIX, TED, boleto à vista ou boleto 30 dias.</li>
         <li>Boleto 30/60/90: <span class="jb"></span> de juros.</li>
@@ -608,6 +608,8 @@ $("cnpj").addEventListener("input",e=>{let d=e.target.value.replace(/\D/g,"").sl
   e.target.value=d.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2")});
 document.querySelector("aside").addEventListener("input",render);
 document.querySelector("aside").addEventListener("change",render);
+// Orientação do PDF: true = paisagem (padrão), false = retrato.
+const PDF_PAISAGEM=true;
 async function gerarPDF(){
   const m=$("expMsg"),say=(t,ok)=>{m.className="msg"+(ok?" ok":"");m.textContent=t};
   if(!$("p3").classList.contains("done")){say("Conclua os 3 passos antes de baixar o orçamento.");return}
@@ -617,10 +619,10 @@ async function gerarPDF(){
   const el=document.querySelector(".sheet");el.classList.add("exporting");
   try{
     const c=await html2canvas(el,{scale:2,backgroundColor:"#ffffff",windowWidth:1280,useCORS:true});
-    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"landscape"});
-    const M=8,PW=297,PH=210,w=PW-2*M,ph=PH-2*M,pxPerMm=c.width/w,slice=Math.floor(ph*pxPerMm);
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:PDF_PAISAGEM?"landscape":"portrait"});
+    const M=8,PW=PDF_PAISAGEM?297:210,PH=PDF_PAISAGEM?210:297,w=PW-2*M,ph=PH-2*M,pxPerMm=c.width/w,slice=Math.floor(ph*pxPerMm);
     const hTot=c.height/pxPerMm;
-    const wm=()=>{const lg=document.querySelector("header img, img");if(lg&&lg.naturalWidth){const lw=170,lh=lw*lg.naturalHeight/lg.naturalWidth;
+    const wm=()=>{const lg=document.querySelector("header img, img");if(lg&&lg.naturalWidth){const lw=PDF_PAISAGEM?170:150,lh=lw*lg.naturalHeight/lg.naturalWidth;
         pdf.setGState(new pdf.GState({opacity:.07}));pdf.addImage(lg.src,"PNG",(PW-lw)/2,(PH-lh)/2,lw,lh);pdf.setGState(new pdf.GState({opacity:1}));}};
     // Se passar pouco de uma página, reduz para caber numa só folha paisagem.
     if(hTot>ph&&hTot<=ph*1.4){const ww=w*ph/hTot;pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",(PW-ww)/2,M,ww,ph);wm()}
