@@ -610,6 +610,15 @@ document.querySelector("aside").addEventListener("input",render);
 document.querySelector("aside").addEventListener("change",render);
 // Orientação do PDF: true = paisagem (padrão), false = retrato.
 const PDF_PAISAGEM=true;
+// Log de downloads: URL /exec do App da Web "Log orçamentos atacado" (Apps Script na conta cswebcontinental).
+const LOG_URL="https://script.google.com/macros/s/AKfycbxm6FOEUGW77Y4SRuh_0rKjOCs19d60tC7XhIGfE6YNxofj2hygtrMgiKafE13SdQn2eg/exec";
+function registrarDownload(){
+  try{
+    if(!LOG_URL||LOG_URL.startsWith("__"))return;
+    const dados={vendedor:$("vendedor").value.trim(),cliente:$("cliente").value.trim(),cnpj:$("cnpj").value.trim(),uf:$("uf").value,total:$("tTot").textContent};
+    fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(dados),keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
 async function gerarPDF(){
   const m=$("expMsg"),say=(t,ok)=>{m.className="msg"+(ok?" ok":"");m.textContent=t};
   if(!$("p3").classList.contains("done")){say("Conclua os 3 passos antes de baixar o orçamento.");return}
@@ -636,6 +645,7 @@ async function gerarPDF(){
     const slug=($("cliente").value||"cliente").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
     const d=new Date(),dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     pdf.save(`Orcamento-atacado-${slug}-${dt}.pdf`);
+    registrarDownload();
     say("PDF baixado.",true);
   }catch(err){say("Não foi possível gerar o PDF. Tente de novo.");console.error(err)}
   finally{el.classList.remove("exporting");$("pdf").disabled=false}
